@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/*
+  Design tokens.
+  Components use only these semantic names (bg-surface, text-ink, border-line ...),
+  never raw colors. A future theme (for example "Wood") swaps the values below:
+  colors and materials change, layout does not.
+*/
+:root {
+  color-scheme: light;
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-ink: #17191c;
+  --color-ink-muted: #5b6270;
+  --color-line: #dfe3e8;
+  --color-accent: #3a5bd9;
+  --color-accent-ink: #ffffff;
+  --color-success: #1f8a4c;
+  --color-warning: #b26b00;
+  --color-danger: #c0392b;
+  --material-surface: none; /* a theme may set a texture image here */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+  --size-touch: 44px;
+}
+
+/* Dark follows the device setting unless a theme is chosen explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #0f1114;
+    --color-surface: #171a1f;
+    --color-surface-raised: #1e2228;
+    --color-ink: #eceef1;
+    --color-ink-muted: #9aa3b2;
+    --color-line: #2b3038;
+    --color-accent: #7c97ff;
+    --color-accent-ink: #0f1114;
+    --color-success: #4cc27d;
+    --color-warning: #e0a43a;
+    --color-danger: #ef6b5e;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #0f1114;
+  --color-surface: #171a1f;
+  --color-surface-raised: #1e2228;
+  --color-ink: #eceef1;
+  --color-ink-muted: #9aa3b2;
+  --color-line: #2b3038;
+  --color-accent: #7c97ff;
+  --color-accent-ink: #0f1114;
+  --color-success: #4cc27d;
+  --color-warning: #e0a43a;
+  --color-danger: #ef6b5e;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Expose the tokens as Tailwind utilities (bg-canvas, text-ink-muted, rounded-card ...). */
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-line: var(--color-line);
+  --color-accent: var(--color-accent);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --shadow-card: var(--shadow-card);
+  --spacing-touch: var(--size-touch);
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Respect "reduce motion" everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

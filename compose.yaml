@@ -1,0 +1,49 @@
+# Abovan's Game Database: the app plus Caddy for HTTPS.
+# Start:  docker compose up -d --build
+# Stop:   docker compose down        (your data stays in the volumes)
+
+name: gamedb
+
+services:
+  app:
+    build: .
+    image: gamedb-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /app/data/gamedb.sqlite
+    volumes:
+      # The live database. A Docker named volume, not a Windows folder,
+      # because SQLite is faster and safer there.
+      - gamedb-data:/app/data
+      # Cover art and screenshots, kept as a normal folder next to this file.
+      - ./images:/app/images
+      # Printed binder PDFs.
+      - ./prints:/app/prints
+      # Backups (placeholder for now). Set BACKUP_DIR in .env to a OneDrive
+      # folder, for example C:/Users/<you>/OneDrive/GameDB-Backups
+      - ${BACKUP_DIR:-./backups}:/app/backups
+    # No "ports:" here on purpose. Only Caddy is reachable from the network.
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Keeps Caddy's root certificate, so devices only need to trust it once.
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  gamedb-data:
+  caddy-data:
+  caddy-config:
