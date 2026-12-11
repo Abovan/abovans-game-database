@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, type check, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  docker:
+    name: Docker build and HTTPS smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Page loads over HTTPS on 8443
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSk https://localhost:8443/ | grep -q "It works"; then echo "OK"; exit 0; fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: App port is not published
+        run: |
+          if curl -fs --max-time 3 http://localhost:3000/api/health; then
+            echo "Port 3000 should not be reachable from the host"; exit 1
+          fi
+      - name: Stop
+        if: always()
+        run: docker compose down -v

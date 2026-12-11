@@ -1,0 +1,29 @@
+# Caddy sits in front of the app and handles HTTPS.
+# It runs its own small private certificate authority ("tls internal"),
+# so no internet access or public domain is needed. Your devices must trust
+# Caddy's root certificate once (see the README).
+{
+	# Ask the app before making a certificate for a new host name
+	# (for example your PC's name or its IP address).
+	on_demand_tls {
+		ask http://app:3000/api/tls-check
+	}
+}
+
+https://:8443 {
+	tls internal {
+		on_demand
+	}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy app:3000
+}

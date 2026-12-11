@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data: never commit any of this
+data/
+images/
+backups/
+prints/
+uploads/
+*.csv
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.crt
+*.pem
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
